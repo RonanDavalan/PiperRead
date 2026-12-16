@@ -8,7 +8,7 @@ piperread - read the selected or copied text aloud, offline, with the Piper engi
 
 # SYNOPSIS
 
-**piperread** [*auto* | *selection* | *clipboard*] [**\--speed** *X*] [**\--voice** *NAME*] [**\--lang** *CODE*] [**\--voices-dir** *PATH*] [**\--normalize** *on*|*off*]
+**piperread** [*auto* | *selection* | *clipboard*] [**\--speed** *X*] [**\--volume** *N*] [**\--voice** *NAME*] [**\--lang** *CODE*] [**\--voices-dir** *PATH*] [**\--normalize** *on*|*off*]
 
 **piperread** {**\--stop** | **\--pause** | **\--resume**}
 
@@ -50,6 +50,10 @@ downloaded once with **\--download-voice**, then works without network.
 
 **\--speed** *X*
 :   Speed multiplier, from `0.5` to `3.0`. `1` is the natural pace of the voice.
+
+**\--volume** *N*
+:   Playback volume in percent of the level of the voice, from `10` to `100`
+    (the default).
 
 **\--voice** *NAME*
 :   Voice to use, as listed by **\--list-voices**.
@@ -98,11 +102,11 @@ downloaded once with **\--download-voice**, then works without network.
 
 # CONFIGURATION
 
-Each setting (`speed`, `voice`, `lang`, `voices_dir`, `normalize`) is taken from the first of these
+Each setting (`speed`, `volume`, `voice`, `lang`, `voices_dir`, `normalize`) is taken from the first of these
 sources that defines it:
 
 1. the command-line option;
-2. the environment variable `PIPERREAD_SPEED`, `PIPERREAD_VOICE`, `PIPERREAD_LANG`, `PIPERREAD_VOICES_DIR` or `PIPERREAD_NORMALIZE`;
+2. the environment variable `PIPERREAD_SPEED`, `PIPERREAD_VOLUME`, `PIPERREAD_VOICE`, `PIPERREAD_LANG`, `PIPERREAD_VOICES_DIR` or `PIPERREAD_NORMALIZE`;
 3. the configuration file.
 
 The setting `telemetry` (`on` or `off`, `off` by default) has no command-line
@@ -119,7 +123,7 @@ option **\--voices-dir**.
 The setting `normalize` (`on` or `off`, `off` by default) brings the voices to the same
 level: each voice is measured once, the first time it is read, and the
 measurement is kept in `$XDG_STATE_HOME/piperread/voice-levels`. It has the
-option **\--normalize**. It is not a volume control. It was measured on Linux only.
+option **\--normalize**. It is separate from `volume`. It was measured on Linux only.
 
 # GRAPHICAL INTERFACE
 
@@ -163,7 +167,7 @@ checked.
 
 # PLATFORMS
 
-On Linux, PiperRead ships as native packages: **Debian** and Ubuntu (`sudo apt install ./piperread_*_all.deb`), **Fedora** (`sudo dnf install ./piperread-*.noarch.rpm`), **openSUSE** Leap (`sudo zypper install ./piperread-*.noarch.rpm`) and **Arch** Linux (`sudo pacman -U ./piperread-*.pkg.tar.zst`), validated in containers: installation, update, diagnosis and removal on Debian 12 and 13, Ubuntu 22.04 and 24.04, Fedora 44 and Arch Linux; installation, diagnosis and removal on openSUSE Leap 16.0. A container proves neither the sound, nor the clipboard, nor the menu entry, nor the display. On **Windows** only the graphical interface exists, as the self-contained folder `piperread-gui-windows.zip`; it is an executable built on Windows and tried without a screen, with no automated test matrix.
+On Linux, PiperRead ships as native packages: **Debian** and Ubuntu (`sudo apt install ./piperread_*_all.deb`), **Fedora** (`sudo dnf install ./piperread-*.noarch.rpm`), **openSUSE** Leap (`sudo zypper install ./piperread-*.noarch.rpm`) and **Arch** Linux (`sudo pacman -U ./piperread-*.pkg.tar.zst`), validated in containers: installation, update, diagnosis and removal on Debian 12 and 13, Ubuntu 22.04 and 24.04, Fedora 44 and Arch Linux; installation, diagnosis and removal on openSUSE Leap 16.0. A container proves neither the sound, nor the clipboard, nor the menu entry, nor the display. On **Windows** only the graphical interface exists, as the self-contained folder `piperread-gui-windows.zip`; it is an executable built on Windows and tried without a screen, with no automated test matrix. PiperRead has also been tried by hand on Windows 11, with version 0.5.0-beta.
 
 # EXIT STATUS
 

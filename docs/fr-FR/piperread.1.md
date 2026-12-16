@@ -8,7 +8,7 @@ piperread - lire à voix haute le texte sélectionné ou copié, hors ligne, ave
 
 # SYNOPSIS
 
-**piperread** [*auto* | *selection* | *clipboard*] [**\--speed** *X*] [**\--voice** *NOM*] [**\--lang** *CODE*] [**\--voices-dir** *CHEMIN*] [**\--normalize** *on*|*off*]
+**piperread** [*auto* | *selection* | *clipboard*] [**\--speed** *X*] [**\--volume** *N*] [**\--voice** *NOM*] [**\--lang** *CODE*] [**\--voices-dir** *CHEMIN*] [**\--normalize** *on*|*off*]
 
 **piperread** {**\--stop** | **\--pause** | **\--resume**}
 
@@ -53,6 +53,10 @@ se télécharge une fois avec **\--download-voice**, puis fonctionne sans résea
 **\--speed** *X*
 :   Multiplicateur de vitesse, de `0.5` à `3.0`. `1` est le rythme naturel de
     la voix.
+
+**\--volume** *N*
+:   Volume de lecture en pour cent du niveau de la voix, de `10` à `100`
+    (valeur par défaut).
 
 **\--voice** *NOM*
 :   Voix à utiliser, telle que **\--list-voices** la liste.
@@ -102,11 +106,11 @@ se télécharge une fois avec **\--download-voice**, puis fonctionne sans résea
 
 # CONFIGURATION
 
-Chaque réglage (`speed`, `voice`, `lang`, `voices_dir`, `normalize`) est pris dans la première de ces
+Chaque réglage (`speed`, `volume`, `voice`, `lang`, `voices_dir`, `normalize`) est pris dans la première de ces
 sources qui le définit :
 
 1. l'option de la ligne de commande ;
-2. la variable d'environnement `PIPERREAD_SPEED`, `PIPERREAD_VOICE`, `PIPERREAD_LANG`, `PIPERREAD_VOICES_DIR` ou `PIPERREAD_NORMALIZE` ;
+2. la variable d'environnement `PIPERREAD_SPEED`, `PIPERREAD_VOLUME`, `PIPERREAD_VOICE`, `PIPERREAD_LANG`, `PIPERREAD_VOICES_DIR` ou `PIPERREAD_NORMALIZE` ;
 3. le fichier de configuration.
 
 Le réglage `telemetry` (`on` ou `off`, `off` par défaut) n'a pas d'option de
@@ -123,7 +127,7 @@ dossiers de PiperRead : une voix présente dans les deux vient du vôtre.
 Le réglage `normalize` (`on` ou `off`, `off` par défaut) amène les voix au même
 niveau : chaque voix est mesurée une fois, à sa première lecture, et la mesure
 est gardée dans `$XDG_STATE_HOME/piperread/voice-levels`. Il a l'option
-**\--normalize**. Ce n'est pas un réglage de volume. Il n'a été mesuré que sous
+**\--normalize**. Il est distinct de `volume`. Il n'a été mesuré que sous
 Linux.
 
 # INTERFACE GRAPHIQUE
@@ -169,7 +173,7 @@ sa couche PulseAudio ; PulseAudio seul, ALSA seul, macOS et Windows n'ont pas
 
 # PLATEFORMES
 
-Sous Linux, PiperRead est livré en paquets natifs : **Debian** et Ubuntu (`sudo apt install ./piperread_*_all.deb`), **Fedora** (`sudo dnf install ./piperread-*.noarch.rpm`), **openSUSE** Leap (`sudo zypper install ./piperread-*.noarch.rpm`) et **Arch** Linux (`sudo pacman -U ./piperread-*.pkg.tar.zst`), validés en conteneur : installation, mise à jour, diagnostic et retrait sous Debian 12 et 13, Ubuntu 22.04 et 24.04, Fedora 44 et Arch Linux ; installation, diagnostic et retrait sous openSUSE Leap 16.0. Un conteneur ne prouve ni le son, ni le presse-papiers, ni l'entrée de menu, ni l'affichage. Sous **Windows**, seule l'interface graphique existe, sous forme du dossier autonome `piperread-gui-windows.zip` ; c'est un exécutable construit sous Windows et essayé sans écran, sans matrice de tests automatisée.
+Sous Linux, PiperRead est livré en paquets natifs : **Debian** et Ubuntu (`sudo apt install ./piperread_*_all.deb`), **Fedora** (`sudo dnf install ./piperread-*.noarch.rpm`), **openSUSE** Leap (`sudo zypper install ./piperread-*.noarch.rpm`) et **Arch** Linux (`sudo pacman -U ./piperread-*.pkg.tar.zst`), validés en conteneur : installation, mise à jour, diagnostic et retrait sous Debian 12 et 13, Ubuntu 22.04 et 24.04, Fedora 44 et Arch Linux ; installation, diagnostic et retrait sous openSUSE Leap 16.0. Un conteneur ne prouve ni le son, ni le presse-papiers, ni l'entrée de menu, ni l'affichage. Sous **Windows**, seule l'interface graphique existe, sous forme du dossier autonome `piperread-gui-windows.zip` ; c'est un exécutable construit sous Windows et essayé sans écran, sans matrice de tests automatisée. PiperRead a aussi été essayé à la main sous Windows 11, avec la version 0.5.0-beta.
 
 # CODE DE SORTIE
 

@@ -50,7 +50,7 @@ gui/
 │   ├── controller.py       — reading state, server kept loaded, next sentence prepared, current settings
 │   ├── notifier.py         — desktop notification through `notify-send`, independent of the tray
 │   ├── tray.py             — tray icon, translated menu, detection of a missing tray host
-│   ├── settings_dialog.py  — settings dialog (voice, speed, language, start with the session, download a voice)
+│   ├── settings_dialog.py  — settings dialog (voice, speed, volume, language, start with the session, download a voice)
 │   ├── voice_dialog.py     — window that offers a voice download, only on request
 │   ├── voice_download.py   — download into a sibling folder, files moved once complete, cancellable
 │   ├── voice_catalog.py    — the voices on offer (port of the table in `utils/voices.sh`)
@@ -100,7 +100,7 @@ With no option, the voice, the speed and the language are resolved in the same
 order as `read.sh`: the variables `PIPERREAD_VOICE`/`PIPERREAD_SPEED`/
 `PIPERREAD_LANG`, then `$XDG_CONFIG_HOME/piperread/piperread.conf` (the same
 keys), then the first voice found in `../voices/*.onnx` (and English for the
-language, unless the system locale says otherwise). `--lang` and `--speed`
+language, unless the system locale says otherwise). `--lang`, `--speed` and `--volume`
 override this for the instance being launched, for example
 `python3 -m piperread_gui.app --lang de --speed 1,5`. `--model` stands for the
 voice option (a direct path to an `.onnx` file rather than a name to resolve)

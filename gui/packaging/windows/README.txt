@@ -40,7 +40,7 @@ untick "Start with the session" in Settings to stop that (the Startup tab
 of the Task Manager shows the same setting). If you move the folder, run
 piperread-gui.exe once from its new place.
 
-Settings (voice, speed, language) are saved in the file below; the
+Settings (voice, speed, volume, language) are saved in the file below; the
 Settings dialog also has a "Download a voice..." button:
 
   %USERPROFILE%\.config\piperread\piperread.conf

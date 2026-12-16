@@ -43,6 +43,29 @@ jobs:
           pip show piper-tts PySide6 shiboken6 | Out-File -Encoding utf8 dist-windows\piperread-gui\licenses\COMPONENTS.txt
           Set-Content -Path dist-windows\piperread-gui\voices\README.txt -Value "Put a Piper voice here (<name>.onnx and <name>.onnx.json), for example from https://huggingface.co/rhasspy/piper-voices"
 
+      - name: Try the frozen engine without a screen
+        run: |
+          $engine = "dist-windows\piperread-gui\piper-http-server\piper-http-server.exe"
+          $voices = "$env:RUNNER_TEMP\voices"
+          New-Item -ItemType Directory -Path $voices | Out-Null
+          # The engine is built without a console: only Start-Process -Wait waits for it.
+          $download = Start-Process $engine -ArgumentList "download-voices","--download-dir",$voices,"en_US-ljspeech-medium" -Wait -PassThru
+          if ($download.ExitCode -ne 0) { throw "voice download failed" }
+          $server = Start-Process $engine -ArgumentList "--host","127.0.0.1","--port","5005","--model","$voices\en_US-ljspeech-medium.onnx" -PassThru
+          $body = @{ text = "PiperRead reads this sentence." } | ConvertTo-Json
+          $answered = $false
+          foreach ($attempt in 1..60) {
+            if ($server.HasExited) { break }
+            try {
+              Invoke-WebRequest -Uri http://127.0.0.1:5005/synthesize -Method Post -ContentType application/json -Body $body -OutFile "$env:RUNNER_TEMP\out.wav"
+              $answered = $true
+              break
+            } catch { Start-Sleep -Seconds 2 }
+          }
+          if (-not $server.HasExited) { Stop-Process -Id $server.Id }
+          if (-not $answered -or (Get-Item "$env:RUNNER_TEMP\out.wav").Length -lt 10000) { throw "synthesis failed" }
+          Write-Host "Synthesis without a screen: OK"
+
       - name: Compress to a single archive
         run: Compress-Archive -Path dist-windows\piperread-gui -DestinationPath dist-windows\piperread-gui-windows.zip
 

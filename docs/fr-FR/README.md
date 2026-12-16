@@ -1,7 +1,7 @@
 # PiperRead
 
 <p align="center">
-  <img src="https://img.shields.io/static/v1?label=Version&message=v0.5.0-beta&color=orange" alt="Version">
+  <img src="https://img.shields.io/static/v1?label=Version&message=v0.5.1-beta&color=orange" alt="Version">
   <img src="https://img.shields.io/badge/Licence-MIT-green" alt="Licence">
   <img src="https://img.shields.io/badge/Plateforme-Linux_(Wayland_|_X11)_|_Windows_(interface)-black" alt="OS supporté">
   <img src="https://img.shields.io/badge/Moteur-Piper_Neural_TTS-blueviolet" alt="Moteur audio">
@@ -68,21 +68,21 @@ Ces chiffres ont été mesurés en conteneur sous Debian 13, dépendances compri
 
 ### Terminal et bouton
 
-1.  Téléchargez le paquet de votre système depuis la [page de téléchargement](https://piperread.davalan.fr/fr/telechargement/) ou depuis la [dernière Release](https://github.com/RonanDavalan/PiperRead/releases/latest). La Release écrit `.` à la place de `~` dans les noms de fichiers (`piperread_0.5.0.beta_all.deb` pour `piperread_0.5.0~beta_all.deb`) : dans la commande ci-dessous, tapez le nom du fichier que vous avez téléchargé.
+1.  Téléchargez le paquet de votre système depuis la [page de téléchargement](https://piperread.davalan.fr/fr/telechargement/) ou depuis la [dernière Release](https://github.com/RonanDavalan/PiperRead/releases/latest). La Release écrit `.` à la place de `~` dans les noms de fichiers (`piperread_0.5.1.beta_all.deb` pour `piperread_0.5.1~beta_all.deb`) : dans la commande ci-dessous, tapez le nom du fichier que vous avez téléchargé.
 2.  Installez-le :
 
     ```bash
     # Debian 12 et 13, Ubuntu 22.04 et 24.04, Linux Mint
-    sudo apt install ./piperread_0.5.0~beta_all.deb
+    sudo apt install ./piperread_0.5.1~beta_all.deb
 
     # Fedora 44
-    sudo dnf install ./piperread-0.5.0~beta-1.fc44.noarch.rpm
+    sudo dnf install ./piperread-0.5.1~beta-1.fc44.noarch.rpm
 
     # openSUSE Leap 16.0
-    sudo zypper install ./piperread-0.5.0~beta-1.leap160.noarch.rpm
+    sudo zypper install ./piperread-0.5.1~beta-1.leap160.noarch.rpm
 
     # Arch Linux
-    sudo pacman -U ./piperread-0.5.0beta-1-any.pkg.tar.zst
+    sudo pacman -U ./piperread-0.5.1beta-1-any.pkg.tar.zst
     ```
 
     Le paquet installe le moteur Piper avec `pip` à sa configuration, avec un accès réseau à ce seul moment. Il ne contient aucune voix.
@@ -101,20 +101,20 @@ Ces chiffres ont été mesurés en conteneur sous Debian 13, dépendances compri
 
     ```bash
     # Debian 12 et 13, Ubuntu 22.04 et 24.04, Linux Mint
-    tar -xzf piperread-all-in-one-0.5.0-beta-debian.tar.gz
-    sudo apt install ./piperread_0.5.0~beta_all.deb ./piperread-gui_0.5.0~beta_all.deb
+    tar -xzf piperread-all-in-one-0.5.1-beta-debian.tar.gz
+    sudo apt install ./piperread_0.5.1~beta_all.deb ./piperread-gui_0.5.1~beta_all.deb
 
     # Fedora 44
-    tar -xzf piperread-all-in-one-0.5.0-beta-fedora.tar.gz
-    sudo dnf install ./piperread-0.5.0~beta-1.fc44.noarch.rpm ./piperread-gui-0.5.0~beta-1.fc44.noarch.rpm
+    tar -xzf piperread-all-in-one-0.5.1-beta-fedora.tar.gz
+    sudo dnf install ./piperread-0.5.1~beta-1.fc44.noarch.rpm ./piperread-gui-0.5.1~beta-1.fc44.noarch.rpm
 
     # openSUSE Leap 16.0
-    tar -xzf piperread-all-in-one-0.5.0-beta-opensuse.tar.gz
-    sudo zypper install ./piperread-0.5.0~beta-1.leap160.noarch.rpm ./piperread-gui-0.5.0~beta-1.leap160.noarch.rpm
+    tar -xzf piperread-all-in-one-0.5.1-beta-opensuse.tar.gz
+    sudo zypper install ./piperread-0.5.1~beta-1.leap160.noarch.rpm ./piperread-gui-0.5.1~beta-1.leap160.noarch.rpm
 
     # Arch Linux
-    tar -xzf piperread-all-in-one-0.5.0-beta-arch.tar.gz
-    sudo pacman -U ./piperread-0.5.0beta-1-any.pkg.tar.zst ./piperread-gui-0.5.0beta-1-any.pkg.tar.zst
+    tar -xzf piperread-all-in-one-0.5.1-beta-arch.tar.gz
+    sudo pacman -U ./piperread-0.5.1beta-1-any.pkg.tar.zst ./piperread-gui-0.5.1beta-1-any.pkg.tar.zst
     ```
 
     L'installation récupère le moteur, puis Qt (environ 245 Mo) dans des environnements virtuels privés, avec un accès réseau à ce seul moment. Aucune voix n'est livrée.
@@ -132,7 +132,7 @@ Sous Windows, seule l'interface existe, sous la forme d'un dossier autonome.
 3.  Double-cliquez sur `piperread-gui.exe`. Sans voix installée, la fenêtre « Télécharger une voix » s'ouvre : choisissez une voix et cliquez sur Télécharger. (À la main : mettez deux fichiers du même nom, `<nom>.onnx` et `<nom>.onnx.json`, pris sur [rhasspy/piper-voices](https://huggingface.co/rhasspy/piper-voices), dans le dossier `voices`.)
 4.  Copiez un texte avec Ctrl+C, puis cliquez sur l'icône de la zone de notification.
 
-La version n'est pas signée avec un certificat reconnu par Windows : SmartScreen peut afficher un avertissement au premier lancement (choisissez « Informations complémentaires », puis « Exécuter quand même »). Elle ne lit que le presse-papiers, pas la sélection de la souris. C'est un exécutable construit sous Windows et essayé sans écran ; il n'y a pas de matrice de tests automatisés pour Windows comme pour les paquets Linux.
+La version n'est pas signée avec un certificat reconnu par Windows : SmartScreen peut afficher un avertissement au premier lancement (choisissez « Informations complémentaires », puis « Exécuter quand même »). Elle ne lit que le presse-papiers, pas la sélection de la souris. C'est un exécutable construit sous Windows et essayé sans écran ; il n'y a pas de matrice de tests automatisés pour Windows comme pour les paquets Linux. PiperRead a aussi été essayé à la main sous Windows 11, avec la version 0.5.0-beta.
 
 ## Prérequis
 
@@ -231,7 +231,7 @@ Le paquet `piperread-gui` démarre avec votre session (un bureau Linux lit son e
 *   **Clic gauche** sur l'icône : lire à l'arrêt, mettre en pause pendant la lecture, reprendre en pause.
 *   **Clic droit** : le menu (Lire, Pause, Arrêter, Phrase précédente, Phrase suivante, Réglages, Relancer, Quitter), dans la langue de votre configuration.
 *   **Ce qui est lu** : la sélection de la souris, ou le presse-papiers quand rien n'est sélectionné (sur Linux, le même ordre que le lanceur) ; le presse-papiers uniquement sur Windows. Le balisage Markdown est d'abord supprimé.
-*   **Réglages** : l'entrée de menu ouvre une boîte de dialogue pour la voix, la vitesse, la langue et « Lancer à l'ouverture de session » (activé par défaut ; décochez-le pour arrêter le démarrage automatique), avec un bouton « Télécharger une voix… ». Le même dialogue a un champ « Dossier des voix » avec un bouton « Parcourir… » ; `normalize` et `telemetry` n'y ont pas de champ. Elle écrit le même `piperread.conf` que le lanceur.
+*   **Réglages** : l'entrée de menu ouvre une boîte de dialogue pour la voix, la vitesse, le volume (un curseur de 10 à 100 %), la langue et « Lancer à l'ouverture de session » (activé par défaut ; décochez-le pour arrêter le démarrage automatique), avec un bouton « Télécharger une voix… ». Le même dialogue a un champ « Dossier des voix » avec un bouton « Parcourir… » ; `normalize` et `telemetry` n'y ont pas de champ. Elle écrit le même `piperread.conf` que le lanceur.
 
 L'interface se pilote aussi depuis la ligne de commande, ce qui vous permet de l'associer à des raccourcis clavier :
 
@@ -260,20 +260,21 @@ Au repos, l'interface n'utilise aucun processeur ; sa mémoire est d'environ 100
 
 ### Configuration
 
-Six réglages sont ajustables : la vitesse de lecture `speed` (un multiplicateur de 0,5 à 3,0, 1 est la voix naturelle), la voix `voice` (le nom du modèle, tel que listé par `--list-voices`), la langue `lang` des messages (`en`, `fr`, `de` ou `es`), `voices_dir` (un dossier de voix à vous, voir ci-dessous), `normalize` (`on` ou `off`, voir ci-dessous) et `telemetry` (`on` ou `off`, voir ci-dessous). Chacun est résolu dans cet ordre — le premier niveau qui fournit une valeur valide l'emporte :
+Sept réglages sont ajustables : la vitesse de lecture `speed` (un multiplicateur de 0,5 à 3,0, 1 est la voix naturelle), le volume `volume` (de 10 à 100 pour cent du niveau de la voix), la voix `voice` (le nom du modèle, tel que listé par `--list-voices`), la langue `lang` des messages (`en`, `fr`, `de` ou `es`), `voices_dir` (un dossier de voix à vous, voir ci-dessous), `normalize` (`on` ou `off`, voir ci-dessous) et `telemetry` (`on` ou `off`, voir ci-dessous). Chacun est résolu dans cet ordre — le premier niveau qui fournit une valeur valide l'emporte :
 
-1.  **Option en ligne de commande** — `--speed 1.25`, `--voice en_US-ljspeech-medium`, `--lang en`, `--voices-dir ~/Voix`, `--normalize on` (`telemetry` n'a pas d'option).
-2.  **Variable d'environnement** — `PIPERREAD_SPEED`, `PIPERREAD_VOICE`, `PIPERREAD_LANG`, `PIPERREAD_VOICES_DIR`, `PIPERREAD_NORMALIZE`, `PIPERREAD_TELEMETRY`.
+1.  **Option en ligne de commande** — `--speed 1.25`, `--volume 60`, `--voice en_US-ljspeech-medium`, `--lang en`, `--voices-dir ~/Voix`, `--normalize on` (`telemetry` n'a pas d'option).
+2.  **Variable d'environnement** — `PIPERREAD_SPEED`, `PIPERREAD_VOLUME`, `PIPERREAD_VOICE`, `PIPERREAD_LANG`, `PIPERREAD_VOICES_DIR`, `PIPERREAD_NORMALIZE`, `PIPERREAD_TELEMETRY`.
 3.  **Fichier de configuration** — `~/.config/piperread/piperread.conf` (sur Windows, `%USERPROFILE%\.config\piperread\piperread.conf`), une ligne `key=value` par réglage :
     ```
     speed=1.25
+    volume=100
     voice=en_US-ljspeech-medium
     lang=en
     voices_dir=~/Voix
     normalize=off
     telemetry=off
     ```
-4.  **Valeur par défaut** — vitesse naturelle, première voix installée par ordre alphabétique, messages en anglais, aucun dossier à vous, `normalize` désactivé, télémétrie désactivée.
+4.  **Valeur par défaut** — vitesse naturelle, volume à 100 %, première voix installée par ordre alphabétique, messages en anglais, aucun dossier à vous, `normalize` désactivé, télémétrie désactivée.
 
 Une valeur invalide à un niveau inférieur à l'option est ignorée et le niveau suivant est essayé ; une option en ligne de commande invalide arrête la lecture.
 
@@ -285,7 +286,7 @@ Une valeur invalide à un niveau inférieur à l'option est ignorée et le nivea
 
 ### Niveau des voix
 
-Les voix ne parlent pas toutes au même niveau : sur les seize voix essayées, la plus forte et la plus basse étaient séparées d'environ 9 dB. Avec `normalize=on`, PiperRead mesure chaque voix une fois, puis amène toutes les voix au même niveau ; avec ce réglage, les mêmes seize voix étaient séparées de moins de 1 dB. La mesure prend quelques secondes à la première lecture d'une voix et se garde dans `~/.local/state/piperread/voice-levels` (sous `$XDG_STATE_HOME` si vous l'avez défini). Il est désactivé par défaut. Ce n'est pas un réglage de volume : réglez le volume dans le mixeur de votre système. Il n'a été mesuré que sous Linux.
+Les voix ne parlent pas toutes au même niveau : sur les seize voix essayées, la plus forte et la plus basse étaient séparées d'environ 9 dB. Avec `normalize=on`, PiperRead mesure chaque voix une fois, puis amène toutes les voix au même niveau ; avec ce réglage, les mêmes seize voix étaient séparées de moins de 1 dB. La mesure prend quelques secondes à la première lecture d'une voix et se garde dans `~/.local/state/piperread/voice-levels` (sous `$XDG_STATE_HOME` si vous l'avez défini). Il est désactivé par défaut. Ce n'est pas le réglage du volume, qui est `volume`. Il n'a été mesuré que sous Linux.
 
 ### Nom dans le mixeur du son
 

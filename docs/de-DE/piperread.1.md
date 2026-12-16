@@ -8,7 +8,7 @@ piperread - markierten oder kopierten Text offline mit der Piper-Engine vorlesen
 
 # ÜBERSICHT
 
-**piperread** [*auto* | *selection* | *clipboard*] [**\--speed** *X*] [**\--voice** *NAME*] [**\--lang** *CODE*] [**\--voices-dir** *PFAD*] [**\--normalize** *on*|*off*]
+**piperread** [*auto* | *selection* | *clipboard*] [**\--speed** *X*] [**\--volume** *N*] [**\--voice** *NAME*] [**\--lang** *CODE*] [**\--voices-dir** *PFAD*] [**\--normalize** *on*|*off*]
 
 **piperread** {**\--stop** | **\--pause** | **\--resume**}
 
@@ -54,6 +54,10 @@ heruntergeladen und funktioniert danach ohne Netzwerk.
 **\--speed** *X*
 :   Geschwindigkeitsfaktor von `0.5` bis `3.0`. `1` ist das natürliche Tempo
     der Stimme.
+
+**\--volume** *N*
+:   Lautstärke der Wiedergabe in Prozent des Pegels der Stimme, von `10` bis
+    `100` (Standard).
 
 **\--voice** *NAME*
 :   Zu verwendende Stimme, wie **\--list-voices** sie auflistet.
@@ -105,11 +109,11 @@ heruntergeladen und funktioniert danach ohne Netzwerk.
 
 # KONFIGURATION
 
-Jede Einstellung (`speed`, `voice`, `lang`, `voices_dir`, `normalize`) stammt aus der ersten der folgenden
+Jede Einstellung (`speed`, `volume`, `voice`, `lang`, `voices_dir`, `normalize`) stammt aus der ersten der folgenden
 Quellen, die sie definiert:
 
 1. die Kommandozeilenoption;
-2. die Umgebungsvariable `PIPERREAD_SPEED`, `PIPERREAD_VOICE`, `PIPERREAD_LANG`, `PIPERREAD_VOICES_DIR` oder `PIPERREAD_NORMALIZE`;
+2. die Umgebungsvariable `PIPERREAD_SPEED`, `PIPERREAD_VOLUME`, `PIPERREAD_VOICE`, `PIPERREAD_LANG`, `PIPERREAD_VOICES_DIR` oder `PIPERREAD_NORMALIZE`;
 3. die Konfigurationsdatei.
 
 Die Einstellung `telemetry` (`on` oder `off`, standardmäßig `off`) hat keine
@@ -126,8 +130,7 @@ nennt ihn. Sie hat die Option **\--voices-dir**.
 Die Einstellung `normalize` (`on` oder `off`, standardmäßig `off`) bringt die
 Stimmen auf denselben Pegel: Jede Stimme wird beim ersten Vorlesen einmal
 gemessen, und die Messung wird in `$XDG_STATE_HOME/piperread/voice-levels`
-gespeichert. Sie hat die Option **\--normalize**. Es ist keine
-Lautstärkeregelung. Gemessen wurde nur unter Linux.
+gespeichert. Sie hat die Option **\--normalize**. Sie ist von `volume` getrennt. Gemessen wurde nur unter Linux.
 
 # GRAFISCHE OBERFLÄCHE
 
@@ -172,7 +175,7 @@ PulseAudio allein, ALSA allein, macOS und Windows wurden nicht geprüft.
 
 # PLATTFORMEN
 
-Unter Linux wird PiperRead als native Pakete ausgeliefert: **Debian** und Ubuntu (`sudo apt install ./piperread_*_all.deb`), **Fedora** (`sudo dnf install ./piperread-*.noarch.rpm`), **openSUSE** Leap (`sudo zypper install ./piperread-*.noarch.rpm`) und **Arch** Linux (`sudo pacman -U ./piperread-*.pkg.tar.zst`), im Container validiert: Installation, Aktualisierung, Diagnose und Entfernung unter Debian 12 und 13, Ubuntu 22.04 und 24.04, Fedora 44 und Arch Linux; Installation, Diagnose und Entfernung unter openSUSE Leap 16.0. Ein Container belegt weder den Ton noch die Zwischenablage, den Menüeintrag oder die Anzeige. Unter **Windows** gibt es nur die grafische Oberfläche, als eigenständigen Ordner `piperread-gui-windows.zip`; sie ist eine unter Windows gebaute ausführbare Datei, die ohne Bildschirm ausprobiert wurde, ohne automatisierte Testmatrix.
+Unter Linux wird PiperRead als native Pakete ausgeliefert: **Debian** und Ubuntu (`sudo apt install ./piperread_*_all.deb`), **Fedora** (`sudo dnf install ./piperread-*.noarch.rpm`), **openSUSE** Leap (`sudo zypper install ./piperread-*.noarch.rpm`) und **Arch** Linux (`sudo pacman -U ./piperread-*.pkg.tar.zst`), im Container validiert: Installation, Aktualisierung, Diagnose und Entfernung unter Debian 12 und 13, Ubuntu 22.04 und 24.04, Fedora 44 und Arch Linux; Installation, Diagnose und Entfernung unter openSUSE Leap 16.0. Ein Container belegt weder den Ton noch die Zwischenablage, den Menüeintrag oder die Anzeige. Unter **Windows** gibt es nur die grafische Oberfläche, als eigenständigen Ordner `piperread-gui-windows.zip`; sie ist eine unter Windows gebaute ausführbare Datei, die ohne Bildschirm ausprobiert wurde, ohne automatisierte Testmatrix. PiperRead wurde außerdem unter Windows 11 von Hand ausprobiert, mit Version 0.5.0-beta.
 
 # EXIT-STATUS
 
