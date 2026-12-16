@@ -14,7 +14,7 @@ def application():
 @pytest.fixture(autouse=True)
 def _config_isole(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
-    for cle in ("PIPERREAD_SPEED", "PIPERREAD_VOICE", "PIPERREAD_LANG", "PIPERREAD_VOICES_DIR"):
+    for cle in ("PIPERREAD_SPEED", "PIPERREAD_VOICE", "PIPERREAD_LANG", "PIPERREAD_VOICES_DIR", "PIPERREAD_VOLUME"):
         monkeypatch.delenv(cle, raising=False)
 
 
@@ -59,7 +59,7 @@ def test_enregistrer_ecrit_le_fichier_et_met_a_jour_le_controleur(application, t
     dialogue._enregistrer()
 
     valeurs, _ = config.load_config_file()
-    assert valeurs == {"speed": "2.00", "voice": "beta", "lang": "en"}
+    assert valeurs == {"speed": "2.00", "voice": "beta", "lang": "en", "volume": "100"}
 
     assert controleur.model_path == voices_dir / "beta.onnx"
     assert controleur.lang == "en"
@@ -311,3 +311,27 @@ def test_telechargement_va_dans_le_dossier_choisi(application, tmp_path):
     assert dialogue._dossier_de_telechargement() == choisi
     dialogue._champ_dossier.setText("")
     assert dialogue._dossier_de_telechargement() == donnees
+
+
+def test_curseur_de_volume_pre_rempli_borne_et_libelle(application, tmp_path):
+    voices_dir = _voix(tmp_path, "alpha")
+    controleur = PlaybackController(voices_dir / "alpha.onnx", "fr", volume=70)
+
+    dialogue = SettingsDialog(controleur)
+
+    assert (dialogue._volume.minimum(), dialogue._volume.maximum(), dialogue._volume.value()) == (10, 100, 70)
+    assert dialogue._valeur_volume.text() == "70 %"
+    dialogue._volume.setValue(35)
+    assert dialogue._valeur_volume.text() == "35 %"
+
+
+def test_curseur_de_volume_enregistre_et_applique(application, tmp_path):
+    voices_dir = _voix(tmp_path, "alpha")
+    controleur = PlaybackController(voices_dir / "alpha.onnx", "fr")
+
+    dialogue = SettingsDialog(controleur)
+    dialogue._volume.setValue(40)
+    dialogue._enregistrer()
+
+    assert config.load_config_file()[0]["volume"] == "40"
+    assert controleur.volume == 40

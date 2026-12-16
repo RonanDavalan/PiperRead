@@ -1,11 +1,11 @@
 """
-settings_dialog.py — dialogue minimal de réglages (voix, vitesse, langue, lancement à l'ouverture de session).
+settings_dialog.py — dialogue minimal de réglages (voix, vitesse, volume, langue, lancement à l'ouverture de session).
 
 Pourquoi ce fichier existe :
     Sépare la présentation Qt de la résolution de configuration (`config.py`) :
     ce dialogue affiche les valeurs actuelles du contrôleur, laisse
     l'utilisateur en choisir de nouvelles parmi les mêmes contraintes que le
-    noyau (bornes de vitesse 0,5 à 3,0, voix installées, quatre langues, dossier
+    noyau (bornes de vitesse 0,5 à 3,0 et de volume 10 à 100 %, voix installées, quatre langues, dossier
     de voix existant, dont le bouton de parcours relance la liste des voix), puis
     délègue l'écriture du fichier à `config.write_config_values` — le même
     fichier, les mêmes clés que `read.sh`. Le lancement à l'ouverture de
@@ -29,6 +29,7 @@ Entrée / sortie :
 
 from pathlib import Path
 
+from PySide6.QtCore import Qt
 from PySide6.QtWidgets import (
     QCheckBox,
     QComboBox,
@@ -39,7 +40,9 @@ from PySide6.QtWidgets import (
     QFormLayout,
     QHBoxLayout,
     QLineEdit,
+    QLabel,
     QPushButton,
+    QSlider,
     QWidget,
 )
 
@@ -86,6 +89,20 @@ class SettingsDialog(QDialog):
         self._vitesse.setDecimals(2)
         self._vitesse.setValue(controller.speed)
 
+        self._volume = QSlider(Qt.Orientation.Horizontal)
+        self._volume.setRange(10, 100)
+        self._volume.setSingleStep(5)
+        self._volume.setPageStep(10)
+        self._valeur_volume = QLabel()
+        self._volume.valueChanged.connect(lambda valeur: self._valeur_volume.setText(f"{valeur} %"))
+        self._volume.setValue(controller.volume)
+        self._valeur_volume.setText(f"{self._volume.value()} %")
+        self._rangee_volume = QWidget()
+        disposition_volume = QHBoxLayout(self._rangee_volume)
+        disposition_volume.setContentsMargins(0, 0, 0, 0)
+        disposition_volume.addWidget(self._volume)
+        disposition_volume.addWidget(self._valeur_volume)
+
         self._langue = QComboBox()
         codes = ("en", "fr", "de", "es")
         for code in codes:
@@ -102,6 +119,7 @@ class SettingsDialog(QDialog):
         agencement.addRow(self._obtenir_voix)
         agencement.addRow(msg(messages, "gui_settings_voices_dir"), self._rangee_dossier)
         agencement.addRow(msg(messages, "gui_settings_speed"), self._vitesse)
+        agencement.addRow(msg(messages, "gui_settings_volume"), self._rangee_volume)
         agencement.addRow(msg(messages, "gui_settings_lang"), self._langue)
         agencement.addRow(self._lancement_auto)
 
@@ -187,7 +205,9 @@ class SettingsDialog(QDialog):
         vitesse = self._vitesse.value()
         langue = self._langue.currentData()
 
-        valeurs = {"speed": f"{vitesse:.2f}", "lang": langue}
+        volume = self._volume.value()
+
+        valeurs = {"speed": f"{vitesse:.2f}", "lang": langue, "volume": str(volume)}
         if nom_voix:
             valeurs["voice"] = nom_voix
         if self._dossier_valide() != self._dossier_initial:
@@ -195,7 +215,7 @@ class SettingsDialog(QDialog):
         config.write_config_values(valeurs)
 
         modele = self._modeles[nom_voix] if nom_voix else self._controller.model_path
-        self._controller.appliquer_reglages(modele, langue, vitesse)
+        self._controller.appliquer_reglages(modele, langue, vitesse, volume)
 
         lancement_auto = self._lancement_auto.isChecked()
         if lancement_auto != self._lancement_auto_initial:

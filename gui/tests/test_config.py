@@ -6,7 +6,7 @@ from piperread_gui import config
 @pytest.fixture(autouse=True)
 def _config_isole(tmp_path, monkeypatch):
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
-    for cle in ("PIPERREAD_SPEED", "PIPERREAD_VOICE", "PIPERREAD_LANG", "PIPERREAD_VOICES_DIR", "PIPERREAD_NORMALIZE", "LANG"):
+    for cle in ("PIPERREAD_SPEED", "PIPERREAD_VOICE", "PIPERREAD_LANG", "PIPERREAD_VOICES_DIR", "PIPERREAD_NORMALIZE", "PIPERREAD_VOLUME", "LANG"):
         monkeypatch.delenv(cle, raising=False)
     return tmp_path
 
@@ -500,3 +500,34 @@ def test_normalize_variable_invalide_avertit_et_le_fichier_s_applique(monkeypatc
     assert resolu.normalize == "on"
     assert ("normalize", "oui", "PIPERREAD_NORMALIZE") in resolu.warnings
     assert resolu.unknown_keys == []
+
+
+# --- volume : option, variable, fichier, défaut ---
+
+
+@pytest.mark.parametrize("brut, attendu", [("10", "10"), ("100", "100"), ("80%", "80"), ("080", "80")])
+def test_volume_accepte(brut, attendu):
+    assert config.valid_volume(brut) == attendu
+
+
+@pytest.mark.parametrize("brut", ["9", "101", "0", "-5", "50.5", "fort", "", "١٠"])
+def test_volume_refuse(brut):
+    assert config.valid_volume(brut) is None
+
+
+def test_volume_defaut_100():
+    resolu = config.resolve_settings([])
+    assert (resolu.volume, resolu.volume_source) == (100, "default")
+
+
+def test_volume_fichier_variable_option_dans_l_ordre(monkeypatch, tmp_path):
+    _ecrire_conf(tmp_path, "volume=60\n")
+    assert config.resolve_settings([]).volume == 60
+    assert config.resolve_settings([]).unknown_keys == []
+    monkeypatch.setenv("PIPERREAD_VOLUME", "40")
+    assert config.resolve_settings([]).volume == 40
+    assert config.resolve_settings([], volume_option="20").volume == 20
+
+
+def test_volume_option_invalide_refusee():
+    assert config.resolve_settings([], volume_option="200").invalid == ("volume", "200", "--volume")

@@ -2,13 +2,13 @@
 # config.sh — résout les réglages : option, variable d'environnement, fichier, défaut.
 #
 # Pourquoi ce fichier existe :
-#     La vitesse, la voix, la langue et le dossier des voix se règlent de quatre façons ; une valeur
+#     La vitesse, le volume, la voix, la langue et le dossier des voix se règlent de quatre façons ; une valeur
 #     invalide ne doit ni exécuter quoi que ce soit ni bloquer une lecture lancée
 #     par un raccourci clavier, qui n'a pas de terminal pour en rendre compte.
 #
 # Usage :
 #     Charger ce fichier, puis load_config_file, puis resolve_setting <clé>
-#     <validateur> pour speed, voice, lang, telemetry, voices_dir et normalize. Le résultat est dans
+#     <validateur> pour speed, voice, lang, telemetry, voices_dir, normalize et volume. Le résultat est dans
 #     RESOLVED_VALUE et RESOLVED_SOURCE. Les valeurs de l'utilisateur ne sont
 #     jamais évaluées : elles sont comparées à des motifs, puis recopiées.
 #
@@ -50,6 +50,19 @@ valid_voices_dir() {
         *) return 1 ;;
     esac
     [ -d "$path" ] && echo "$path"
+}
+
+# Volume en pour cent, de 10 à 100 : la crête de Piper est à 0 dBFS, amplifier écrêterait.
+valid_volume() {
+    local value="${1%\%}"
+    [[ "$value" =~ ^[0-9]{1,3}$ ]] || return 1
+    value=$((10#$value))
+    [ "$value" -ge 10 ] && [ "$value" -le 100 ] && echo "$value"
+}
+
+# Coefficient passé à `piper --volume` : gain de la voix multiplié par le volume.
+apply_volume() {
+    LC_ALL=C awk -v g="$1" -v v="$2" 'BEGIN { printf "%.4f\n", g * v / 100 }'
 }
 
 valid_lang() {
@@ -113,7 +126,7 @@ load_config_file() {
         value="${value#"${value%%[![:space:]]*}"}"
         value="${value%"${value##*[![:space:]]}"}"
         case "$key" in
-            speed|voice|lang|telemetry|voices_dir|normalize) CONFIG_FILE_VALUES["$key"]="$value" ;;
+            speed|voice|lang|telemetry|voices_dir|normalize|volume) CONFIG_FILE_VALUES["$key"]="$value" ;;
             *) CONFIG_UNKNOWN_KEYS+=("$key") ;;
         esac
     done

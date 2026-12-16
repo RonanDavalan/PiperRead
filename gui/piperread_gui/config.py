@@ -3,7 +3,7 @@ config.py — résout et écrit les réglages de `piperread.conf`, à l'identiqu
 
 Pourquoi ce fichier existe :
     Le noyau et l'interface lisent le même fichier de configuration, les mêmes
-    clés (`speed`, `voice`, `lang`, `voices_dir`) et le même ordre de priorité (option de
+    clés (`speed`, `voice`, `lang`, `voices_dir`, `volume`) et le même ordre de priorité (option de
     ligne de commande > variable d'environnement > fichier > défaut) — décision
     arbitrée dans `CONCEPTION_PIPERREAD.md`, fiche « interface graphique ».
     Port Python fidèle de `utils/config.sh`, jamais un import du script Bash :
@@ -31,7 +31,7 @@ from typing import Callable
 
 from piperread_gui.flatfile import read_flat_file
 
-KNOWN_KEYS = ("speed", "voice", "lang", "telemetry", "voices_dir", "normalize")
+KNOWN_KEYS = ("speed", "voice", "lang", "telemetry", "voices_dir", "normalize", "volume")
 LANGS = ("en", "fr", "de", "es")
 
 _CLE_VALIDE = re.compile(r"[a-z][a-z_]*")
@@ -117,6 +117,15 @@ def valid_normalize(value: str) -> str | None:
     return value if value in ("on", "off") else None
 
 
+def valid_volume(value: str) -> str | None:
+    """Pour cent de 10 à 100, comme `valid_volume` du noyau."""
+    texte = value.removesuffix("%")
+    if not re.fullmatch(r"[0-9]{1,3}", texte):
+        return None
+    volume = int(texte)
+    return str(volume) if 10 <= volume <= 100 else None
+
+
 def valid_voices_dir(value: str) -> str | None:
     """Chemin absolu, ou commençant par `~/` (seul développement fait), d'un dossier existant."""
     if value.startswith("~/"):
@@ -192,6 +201,8 @@ class ResolvedSettings:
     telemetry_source: str
     normalize: str
     normalize_source: str
+    volume: int
+    volume_source: str
     warnings: list[tuple[str, str, str]]
     unknown_keys: list[str]
     invalid: tuple[str, str, str] | None
@@ -204,6 +215,7 @@ def resolve_settings(
     lang_option: str | None = None,
     voices_dir_option: str | None = None,
     normalize_option: str | None = None,
+    volume_option: str | None = None,
 ) -> ResolvedSettings:
     """`voices_dirs` est la liste de base, sans le dossier choisi : il est résolu ici et passe en tête."""
     config_values, unknown_keys = load_config_file()
@@ -254,6 +266,12 @@ def resolve_settings(
         invalid = normalize_resolved.invalid
     normalize = normalize_resolved.value or "off"
 
+    volume_resolved = resolve_setting("volume", valid_volume, volume_option, config_values)
+    warnings += volume_resolved.warnings
+    if invalid is None and volume_resolved.invalid is not None:
+        invalid = volume_resolved.invalid
+    volume = int(volume_resolved.value or 100)
+
     return ResolvedSettings(
         voices_dir=dir_resolved.value,
         voices_dir_source=dir_resolved.source,
@@ -269,6 +287,8 @@ def resolve_settings(
         telemetry_source=telemetry_resolved.source,
         normalize=normalize,
         normalize_source=normalize_resolved.source,
+        volume=volume,
+        volume_source=volume_resolved.source,
         warnings=warnings,
         unknown_keys=unknown_keys,
         invalid=invalid,

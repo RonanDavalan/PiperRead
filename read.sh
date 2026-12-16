@@ -8,12 +8,13 @@
 #     ou le presse-papiers, sous Wayland comme sous X11.
 #
 # Usage :
-#     read.sh [auto|selection|clipboard] [--speed X] [--voice NOM] [--lang CODE] [--voices-dir CHEMIN] [--normalize on|off]
+#     read.sh [auto|selection|clipboard] [--speed X] [--voice NOM] [--lang CODE] [--voices-dir CHEMIN] [--normalize on|off] [--volume N]
 #     read.sh --stop | --pause | --resume
 #     read.sh --version | --diagnose | --help
 #     read.sh --list-voices | --download-voice [NOM...]
 #     auto (défaut) lit la sélection à la souris, à défaut le presse-papiers.
 #     --speed : multiplicateur de vitesse de 0,5 à 3,0 (1 = voix naturelle).
+#     --volume : de 10 à 100 pour cent du niveau de la voix (100 par défaut).
 #     --voices-dir : dossier de voix lu en plus des dossiers de PiperRead (chemin absolu ou ~/…).
 #     --normalize : on égalise le niveau des voix par un gain mesuré une fois par voix (off par défaut).
 #     --stop arrête la lecture en cours ; relancer read.sh coupe la précédente.
@@ -23,7 +24,7 @@
 #     --list-voices affiche les voix proposées, avec leur licence, sans réseau.
 #     --download-voice télécharge les voix nommées ; sans nom, propose celle de la langue.
 #     Chaque réglage vient de l'option, sinon de PIPERREAD_SPEED, PIPERREAD_VOICE,
-#     PIPERREAD_LANG, PIPERREAD_VOICES_DIR ou PIPERREAD_NORMALIZE, sinon de ~/.config/piperread/piperread.conf.
+#     PIPERREAD_LANG, PIPERREAD_VOICES_DIR, PIPERREAD_NORMALIZE ou PIPERREAD_VOLUME, sinon de ~/.config/piperread/piperread.conf.
 #
 # Dépend de : utils/cleaner.sh, utils/flatfile.sh, utils/config.sh, utils/diagnose.sh, utils/voices.sh, utils/normalize.sh,
 #     lang/ (messages), piper-env/ (moteur), voices/ (voix .onnx), wl-paste ou xsel, aplay, setsid, flock,
@@ -279,6 +280,8 @@ play_text() {
         gain=$(voice_gain "$MODEL_PATH") || alert normalize_failed
     fi
 
+    gain=$(apply_volume "$gain" "$VOLUME")
+
     # Le mixeur nomme le flux d'après le processus (« PipeWire ALSA [aplay] ») : PipeWire lit le nom
     # voulu dans cette variable, que l'utilisateur garde s'il l'a déjà posée.
     export PIPEWIRE_PROPS="${PIPEWIRE_PROPS:-$MIXER_STREAM_PROPS}"
@@ -322,7 +325,7 @@ print_help() {
     done
     echo
     msg help_options_title
-    for name in speed voice lang voices-dir normalize stop pause resume list-voices download-voice diagnose version help; do
+    for name in speed volume voice lang voices-dir normalize stop pause resume list-voices download-voice diagnose version help; do
         printf '  %-18s %s\n' "--$name" "$(msg "help_opt_${name//-/_}")"
     done
     echo
@@ -351,13 +354,13 @@ parse_arguments() {
                 while [ $# -gt 1 ] && [[ "$2" != -* ]]; do DOWNLOAD_NAMES+=("$2"); shift; done
                 ;;
             --download-voice=*) MODE="--download-voice"; DOWNLOAD_NAMES+=("${1#*=}") ;;
-            --speed|--voice|--lang|--voices-dir|--normalize)
+            --speed|--voice|--lang|--voices-dir|--normalize|--volume)
                 if [ $# -lt 2 ]; then PARSE_ERROR="missing:$1"; return 1; fi
                 name="${1#--}"
                 OPT_VALUES["${name//-/_}"]="$2"
                 shift
                 ;;
-            --speed=*|--voice=*|--lang=*|--voices-dir=*|--normalize=*)
+            --speed=*|--voice=*|--lang=*|--voices-dir=*|--normalize=*|--volume=*)
                 name="${1%%=*}"
                 name="${name#--}"
                 OPT_VALUES["${name//-/_}"]="${1#*=}"
@@ -437,6 +440,9 @@ TELEMETRY="${RESOLVED_VALUE:-off}"
 
 resolve_setting normalize valid_normalize || refuse_option
 NORMALIZE="${RESOLVED_VALUE:-off}"
+
+resolve_setting volume valid_volume || refuse_option
+VOLUME="${RESOLVED_VALUE:-100}"
 
 case "$MODE" in
     --diagnose|--list-voices|--download-voice) ;;

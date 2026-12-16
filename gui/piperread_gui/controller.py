@@ -22,7 +22,8 @@ Pourquoi ce fichier existe :
 
 Entrée / sortie :
     Entrée : le chemin du modèle de voix, la langue de découpage, la
-    vitesse (multiplicateur, 1.0 = voix naturelle) et la préférence de
+    vitesse (multiplicateur, 1.0 = voix naturelle), le volume (pour cent,
+    appliqué aux échantillons phrase par phrase) et la préférence de
     télémétrie du moteur (`telemetry`, "off" par défaut, transmise telle
     quelle à `PiperHttpServer`), fixés à la construction puis modifiables par
     `appliquer_reglages` (dialogue de réglages, télémétrie exclue : préférence
@@ -72,7 +73,7 @@ class PlaybackController(QObject):
     phrase_courante = Signal(int, int)
     erreur = Signal(str)
 
-    def __init__(self, model_path: Path, lang: str, speed: float = 1.0, telemetry: str = "off", normalize: str = "off"):
+    def __init__(self, model_path: Path, lang: str, speed: float = 1.0, telemetry: str = "off", normalize: str = "off", volume: int = 100):
         super().__init__()
         self._model_path = Path(model_path)
         self._lang = lang
@@ -80,6 +81,7 @@ class PlaybackController(QObject):
         self._telemetry = telemetry
         self._normalize = normalize
         self._gain = 1.0
+        self._volume = volume
         self._length_scale = speed_to_length_scale(speed)
         self._messages = load_messages(lang)
         self._etat = Etat.ARRET
@@ -111,10 +113,16 @@ class PlaybackController(QObject):
         return self._speed
 
     @property
+    def volume(self) -> int:
+        return self._volume
+
+    @property
     def messages(self) -> dict[str, str]:
         return self._messages
 
-    def appliquer_reglages(self, model_path: Path, lang: str, speed: float) -> None:
+    def appliquer_reglages(self, model_path: Path, lang: str, speed: float, volume: int | None = None) -> None:
+        if volume is not None:
+            self._volume = volume
         voix_changee = Path(model_path) != self._model_path
         self._model_path = Path(model_path)
         if lang != self._lang:
@@ -276,7 +284,7 @@ class PlaybackController(QObject):
                     audio,
                     stop_event=self._evenement_arret,
                     pause_event=self._evenement_pause,
-                    gain=self._gain,
+                    gain=self._gain * self._volume / 100,
                 )
 
                 if self._index_demande is not None:

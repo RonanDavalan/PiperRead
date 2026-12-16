@@ -410,3 +410,22 @@ def test_normalize_mesure_impossible_joue_a_son_niveau(monkeypatch):
     monkeypatch.setattr(controller_module, "voice_gain", echec)
     controleur = controller_module.PlaybackController(Path("voix.onnx"), "fr", normalize="on")
     assert controleur._mesurer_gain(object(), Path("voix.onnx")) == 1.0
+
+
+@pytest.mark.parametrize("volume, attendu", [(100, 0.8), (50, 0.4), (10, 0.08)])
+def test_volume_multiplie_le_gain_passe_au_lecteur(monkeypatch, volume, attendu):
+    gains = []
+    monkeypatch.setattr(controller_module, "play_wav_bytes", lambda audio, **kw: gains.append(kw["gain"]))
+    controleur = controller_module.PlaybackController(Path("voix.onnx"), "fr", volume=volume)
+    controleur._gain = 0.8
+    monkeypatch.setattr(controleur, "_synthetiser", lambda phrase, echelle: b"audio")
+    controleur._phrases = ["Une phrase."]
+    controleur._boucle_lecture()
+    assert gains == [pytest.approx(attendu)]
+
+
+def test_appliquer_reglages_change_le_volume(monkeypatch):
+    controleur = controller_module.PlaybackController(Path("voix.onnx"), "fr")
+    assert controleur.volume == 100
+    controleur.appliquer_reglages(Path("voix.onnx"), "fr", 1.0, 30)
+    assert controleur.volume == 30
